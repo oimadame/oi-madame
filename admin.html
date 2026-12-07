@@ -263,6 +263,7 @@ label{font-size:13px;font-weight:bold}.form-grid{display:grid;grid-template-colu
 
 </section>
 </main>
+ <script>
 const SUPABASE_URL="https://ucebgzraprgvnneontlv.supabase.co";
 const SUPABASE_KEY="sb_publishable_ptilDo4li782H-D2Fiigrw_BqPMAG1W";
 const supabaseReady=!!(window.supabase&&window.supabase.createClient);
@@ -274,6 +275,39 @@ function hideMessage(id){$(id).classList.add("hidden")}
 function money(v){return Number(v||0).toLocaleString("pt-PT",{maximumFractionDigits:2})+" Kz"}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
 function dateLocal(d){const x=new Date(d);return x.toLocaleString("pt-PT")}
+  async function checkAdmin(){
+  if(!supabaseClient){
+    throw new Error("A ligação ao Supabase não foi carregada.");
+  }
+
+  const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();
+  if(sessionError) throw sessionError;
+
+  if(!session){
+    $("login-panel").classList.remove("hidden");
+    $("admin-area").classList.add("hidden");
+    return;
+  }
+
+  const {data:profile,error}=await supabaseClient
+    .from("profiles")
+    .select("role")
+    .eq("id",session.user.id)
+    .maybeSingle();
+
+  if(error) throw error;
+
+  if(!profile || profile.role!=="admin"){
+    await supabaseClient.auth.signOut();
+    throw new Error("Esta conta não tem permissões de administrador.");
+  }
+
+  $("admin-email").textContent=session.user.email||"";
+  $("login-panel").classList.add("hidden");
+  $("admin-area").classList.remove("hidden");
+
+  await loadDashboard();
+  }
 async function showTab(name,btn){
 document.querySelectorAll(".tab-content").forEach(x=>x.classList.add("hidden"));
 $("tab-"+name).classList.remove("hidden");
