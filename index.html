@@ -1076,7 +1076,9 @@ function renderPaymentInstructions(){
 
   const contacts = storeContactSettings;
     const footerLocation = document.getElementById("footer-store-location");
-
+if (footerLocation && contacts.store_location) {
+  footerLocation.textContent = contacts.store_location;
+}
 const profileLocation = document.getElementById("profile-store-location");
 
 if (profileLocation && contacts.store_location) {
