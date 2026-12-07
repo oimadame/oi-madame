@@ -414,7 +414,7 @@ async function savePaymentSettings(){
   message.textContent="Dados de pagamento guardados com sucesso!";
 }
   async function loadContactSettings() {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseClient
     .from("store_contact_settings")
     .select("*")
     .eq("id", 1)
@@ -450,7 +450,7 @@ async function saveContactSettings() {
     updated_at: new Date().toISOString()
   };
 
-  const { error } = await supabase
+  const { error } = await supabaseClient
     .from("store_contact_settings")
     .upsert(settings, { onConflict: "id" });
 
