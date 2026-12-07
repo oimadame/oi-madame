@@ -274,22 +274,20 @@ function hideMessage(id){$(id).classList.add("hidden")}
 function money(v){return Number(v||0).toLocaleString("pt-PT",{maximumFractionDigits:2})+" Kz"}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
 function dateLocal(d){const x=new Date(d);return x.toLocaleString("pt-PT")}
-async function showTab(name,btn){document.querySelectorAll(".tab-content").forEach(x=>x.classList.add("hidden"));$("tab-"+name).classList.remove("hidden");document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));btn.classList.add("active");
+async function showTab(name,btn){
+document.querySelectorAll(".tab-content").forEach(x=>x.classList.add("hidden"));
+$("tab-"+name).classList.remove("hidden");
+document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));
+btn.classList.add("active");
+
 if(name==="orders")await loadOrders();
-if(name==="products")await loadProducts(); if(name==="categories")await loadCategories();
+if(name==="products")await loadProducts();
+if(name==="categories")await loadCategories();
 if(name==="variants"){await loadProducts();await loadVariants()}
 if(name==="stock"){await loadProducts();await loadVariants();await loadSuppliers();await loadMovements()}
-if(name==="suppliers")await loadSuppliers()}
-async function checkAdmin(){
-if(!supabaseClient){$("login-panel").classList.remove("hidden");$("admin-area").classList.add("hidden");showMessage("login-message","A ligação ao serviço de autenticação não foi carregada. Verifique a internet e tente actualizar a página.");return}
-const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();
-if(sessionError)throw sessionError;
-if(!session){$("login-panel").classList.remove("hidden");$("admin-area").classList.add("hidden");return}
-const {data:profile,error}=await supabaseClient.from("profiles").select("role").eq("id",session.user.id).maybeSingle();
-if(error)throw error;
-if(!profile||profile.role!=="admin"){await supabaseClient.auth.signOut();showMessage("login-message","Esta conta não tem autorização de administrador.");$("login-panel").classList.remove("hidden");$("admin-area").classList.add("hidden");return}
-$("login-panel").classList.add("hidden");$("admin-area").classList.remove("hidden");$("admin-email").textContent=session.user.email||"";await loadDashboard()}
-
+if(name==="suppliers")await loadSuppliers();
+if(name==="payments")await loadPaymentSettings();
+}
 async function logout(){await supabaseClient.auth.signOut();location.reload()}
 
 async function loadDashboard(){
