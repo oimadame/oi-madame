@@ -499,6 +499,10 @@
         <option value="PayPay">PayPay</option>
         <option value="Pagamento em mão">Pagamento em mão — apenas levantamento</option>
       </select>
+      
+<div id="payment-instructions" style="display:none;background:#fff;padding:15px;border:1px solid #e9e5e1;border-radius:5px;line-height:1.7;">
+</div>
+      
       <label for="checkout-notes">Observações (opcional)</label>
       <textarea id="checkout-notes" placeholder="Alguma informação adicional?"></textarea>
       <button type="submit" class="primary-button">Confirmar encomenda</button>
@@ -999,6 +1003,57 @@
 
 let checkoutGpsLatitude = null;
 let checkoutGpsLongitude = null;
+  let storePaymentSettings = null;
+
+async function loadPaymentSettings(){
+  const {data,error}=await supabaseClient
+    .from("store_payment_settings")
+    .select("*")
+    .eq("id",1)
+    .maybeSingle();
+
+  if(error){
+    console.error("Erro ao carregar dados de pagamento:",error);
+    return;
+  }
+
+  storePaymentSettings=data;
+  renderPaymentInstructions();
+}
+
+function renderPaymentInstructions(){
+  const method=document.getElementById("payment-method").value;
+  const panel=document.getElementById("payment-instructions");
+
+  if(!method || method==="Pagamento em mão"){
+    panel.style.display="none";
+    panel.innerHTML="";
+    return;
+  }
+
+  let title="";
+  const details=[];
+
+  if(method==="Transferência Bancária"){
+    title="Dados para transferência bancária";
+    if(storePaymentSettings?.iban) details.push(`<strong>IBAN:</strong> ${escapeHTML(storePaymentSettings.iban)}`);
+    if(storePaymentSettings?.iban_holder) details.push(`<strong>Titular:</strong> ${escapeHTML(storePaymentSettings.iban_holder)}`);
+  } else if(method==="Multicaixa Express"){
+    title="Dados Multicaixa Express";
+    if(storePaymentSettings?.multicaixa_number) details.push(`<strong>Número:</strong> ${escapeHTML(storePaymentSettings.multicaixa_number)}`);
+    if(storePaymentSettings?.multicaixa_holder) details.push(`<strong>Titular:</strong> ${escapeHTML(storePaymentSettings.multicaixa_holder)}`);
+  } else if(method==="PayPay"){
+    title="Dados PayPay";
+    if(storePaymentSettings?.paypay_entity) details.push(`<strong>Entidade:</strong> ${escapeHTML(storePaymentSettings.paypay_entity)}`);
+    if(storePaymentSettings?.paypay_reference) details.push(`<strong>Referência:</strong> ${escapeHTML(storePaymentSettings.paypay_reference)}`);
+  }
+
+  panel.innerHTML=`<strong>${title}</strong><br>`+
+    (details.length ? details.join("<br>") : "Os dados deste método ainda não foram disponibilizados. Contacte a Oi Madame.");
+
+  panel.style.display="block";
+}
+  document.getElementById("payment-method").addEventListener("change",renderPaymentInstructions);
 
 function updateDeliveryFields() {
   const type = document.getElementById("delivery-type").value;
@@ -1150,7 +1205,7 @@ document.getElementById("checkout-form").addEventListener("submit", async functi
   document.addEventListener("keydown", event => {
     if (event.key === "Escape") closeProductDetails();
   });
-
+loadPaymentSettings();
   loadStore();
 </script>
 
