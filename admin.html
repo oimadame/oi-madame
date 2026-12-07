@@ -54,6 +54,7 @@ label{font-size:13px;font-weight:bold}.form-grid{display:grid;grid-template-colu
 <button onclick="showTab('expenses',this)">Despesas</button>
 <button onclick="showTab('reports',this)">Relatórios</button>
  <button onclick="showTab('payments',this)">Dados de pagamento</button>
+ <button onclick="showTab('contacts',this)">Contactos e redes sociais</button>
 </nav>
 <section id="tab-dashboard" class="tab-content">
 <div class="grid">
@@ -260,6 +261,42 @@ label{font-size:13px;font-weight:bold}.form-grid{display:grid;grid-template-colu
     <div id="payment-settings-message" class="message hidden"></div>
   </div>
 </section>
+ <section id="tab-contacts" class="tab-content hidden">
+  <h2>Contactos e redes sociais</h2>
+
+  <div class="form-group">
+    <label for="contact-whatsapp">Número de WhatsApp</label>
+    <input id="contact-whatsapp" type="text" placeholder="+244924807014">
+  </div>
+
+  <div class="form-group">
+    <label for="contact-instagram">Instagram (link do perfil)</label>
+    <input id="contact-instagram" type="url" placeholder="https://instagram.com/...">
+  </div>
+
+  <div class="form-group">
+    <label for="contact-facebook">Facebook (link da página)</label>
+    <input id="contact-facebook" type="url" placeholder="https://facebook.com/...">
+  </div>
+
+  <div class="form-group">
+    <label for="contact-tiktok">TikTok (link do perfil)</label>
+    <input id="contact-tiktok" type="url" placeholder="https://tiktok.com/@...">
+  </div>
+
+  <div class="form-group">
+    <label for="contact-email">E-mail de contacto</label>
+    <input id="contact-email" type="email" placeholder="E-mail da loja">
+  </div>
+
+  <div class="form-group">
+    <label for="contact-location">Localização da loja</label>
+    <input id="contact-location" type="text">
+  </div>
+
+  <button type="button" onclick="saveContactSettings()">Guardar contactos</button>
+  <p id="contact-settings-message"></p>
+ </section>
 
 </section>
 </main>
@@ -321,6 +358,7 @@ if(name==="variants"){await loadProducts();await loadVariants()}
 if(name==="stock"){await loadProducts();await loadVariants();await loadSuppliers();await loadMovements()}
 if(name==="suppliers")await loadSuppliers();
 if(name==="payments")await loadPaymentSettings();
+ if(name==="contacts")await loadContactSettings();
 }
 
  
@@ -374,6 +412,55 @@ async function savePaymentSettings(){
   }
 
   message.textContent="Dados de pagamento guardados com sucesso!";
+}
+  async function loadContactSettings() {
+  const { data, error } = await supabase
+    .from("store_contact_settings")
+    .select("*")
+    .eq("id", 1)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Erro ao carregar contactos:", error);
+    return;
+  }
+
+  if (!data) return;
+
+  $("contact-whatsapp").value = data.whatsapp_number || "";
+  $("contact-instagram").value = data.instagram_url || "";
+  $("contact-facebook").value = data.facebook_url || "";
+  $("contact-tiktok").value = data.tiktok_url || "";
+  $("contact-email").value = data.contact_email || "";
+  $("contact-location").value = data.store_location || "";
+}
+
+async function saveContactSettings() {
+  const message = $("contact-settings-message");
+  message.textContent = "A guardar...";
+
+  const settings = {
+    id: 1,
+    whatsapp_number: $("contact-whatsapp").value.trim() || null,
+    instagram_url: $("contact-instagram").value.trim() || null,
+    facebook_url: $("contact-facebook").value.trim() || null,
+    tiktok_url: $("contact-tiktok").value.trim() || null,
+    contact_email: $("contact-email").value.trim() || null,
+    store_location: $("contact-location").value.trim() || null,
+    updated_at: new Date().toISOString()
+  };
+
+  const { error } = await supabase
+    .from("store_contact_settings")
+    .upsert(settings, { onConflict: "id" });
+
+  if (error) {
+    console.error("Erro ao guardar contactos:", error);
+    message.textContent = "Erro ao guardar: " + error.message;
+    return;
+  }
+
+  message.textContent = "Contactos guardados com sucesso!";
 }
  
 async function logout(){await supabaseClient.auth.signOut();location.reload()}
