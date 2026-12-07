@@ -518,6 +518,7 @@
     <p>Acompanhe as suas compras e fale connosco sempre que precisar.</p>
     <p><strong>Localização:</strong><br>Centralidade da Praia Amélia, Bloco I-188 — Namibe, Angola.</p>
     <p>Para informações sobre encomendas, contacte a equipa Oi Madame.</p>
+    <div id="store-contact-links"></div>
   </div>
 </section>
 </main>
@@ -533,7 +534,7 @@
 <footer>
   <strong>Oi Madame</strong><br>
   Moda, elegância e estilo.<br>
-  Centralidade da Praia Amélia, Bloco I-188 — Namibe, Angola.
+  <span id="footer-store-location">Centralidade da Praia Amélia, Bloco I-188 — Namibe, Angola.</span>
 </footer>
 
 <script>
@@ -551,6 +552,7 @@
   let allVariants = [];
   let selectedCategory = "todos";
   let cart = [];
+  let storeContactSettings = null;
 
   function formatPrice(value) {
     return Number(value || 0).toLocaleString("pt-PT") + " Kz";
@@ -1020,6 +1022,21 @@ async function loadPaymentSettings(){
   storePaymentSettings=data;
   renderPaymentInstructions();
 }
+  async function loadStoreContactSettings() {
+  const { data, error } = await supabaseClient
+    .from("store_contact_settings")
+    .select("*")
+    .eq("id", 1)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Erro ao carregar contactos da loja:", error);
+    return;
+  }
+
+  storeContactSettings = data;
+    renderStoreContactSettings();
+  }
 
 function renderPaymentInstructions(){
   const method=document.getElementById("payment-method").value;
@@ -1053,6 +1070,43 @@ function renderPaymentInstructions(){
 
   panel.style.display="block";
 }
+  function renderStoreContactSettings() {
+  const container = document.getElementById("store-contact-links");
+  if (!container || !storeContactSettings) return;
+
+  const contacts = storeContactSettings;
+    const footerLocation = document.getElementById("footer-store-location");
+
+if (footerLocation && contacts.store_location) {
+  footerLocation.textContent = contacts.store_location;
+}
+  const links = [];
+
+  if (contacts.whatsapp_number) {
+    const number = contacts.whatsapp_number.replace(/\D/g, "");
+    if (number) {
+      links.push(`<p><strong>WhatsApp:</strong> <a href="https://wa.me/${number}" target="_blank" rel="noopener noreferrer">${escapeHTML(contacts.whatsapp_number)}</a></p>`);
+    }
+  }
+
+  if (contacts.instagram_url) {
+    links.push(`<p><strong>Instagram:</strong> <a href="${escapeHTML(contacts.instagram_url)}" target="_blank" rel="noopener noreferrer">Visitar Instagram</a></p>`);
+  }
+
+  if (contacts.facebook_url) {
+    links.push(`<p><strong>Facebook:</strong> <a href="${escapeHTML(contacts.facebook_url)}" target="_blank" rel="noopener noreferrer">Visitar Facebook</a></p>`);
+  }
+
+  if (contacts.tiktok_url) {
+    links.push(`<p><strong>TikTok:</strong> <a href="${escapeHTML(contacts.tiktok_url)}" target="_blank" rel="noopener noreferrer">Visitar TikTok</a></p>`);
+  }
+
+  if (contacts.contact_email) {
+    links.push(`<p><strong>Email:</strong> <a href="mailto:${escapeHTML(contacts.contact_email)}">${escapeHTML(contacts.contact_email)}</a></p>`);
+  }
+
+  container.innerHTML = links.join("");
+  }
   document.getElementById("payment-method").addEventListener("change",renderPaymentInstructions);
 
 function updateDeliveryFields() {
@@ -1206,6 +1260,7 @@ document.getElementById("checkout-form").addEventListener("submit", async functi
     if (event.key === "Escape") closeProductDetails();
   });
 loadPaymentSettings();
+  loadStoreContactSettings();
   loadStore();
 </script>
 
