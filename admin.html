@@ -288,6 +288,60 @@ if(name==="stock"){await loadProducts();await loadVariants();await loadSuppliers
 if(name==="suppliers")await loadSuppliers();
 if(name==="payments")await loadPaymentSettings();
 }
+
+ 
+async function loadPaymentSettings(){
+  const {data,error}=await supabaseClient
+    .from("store_payment_settings")
+    .select("*")
+    .eq("id",1)
+    .maybeSingle();
+
+  if(error){
+    $("payment-settings-message").textContent=
+      "Erro ao carregar os dados: "+error.message;
+    $("payment-settings-message").classList.remove("hidden");
+    return;
+  }
+
+  if(data){
+    $("payment-iban").value=data.iban||"";
+    $("payment-iban-holder").value=data.iban_holder||"";
+    $("payment-multicaixa").value=data.multicaixa_number||"";
+    $("payment-multicaixa-holder").value=data.multicaixa_holder||"";
+    $("payment-paypay-entity").value=data.paypay_entity||"";
+    $("payment-paypay-reference").value=data.paypay_reference||"";
+  }
+}
+
+async function savePaymentSettings(){
+  const settings={
+    id:1,
+    iban:$("payment-iban").value.trim(),
+    iban_holder:$("payment-iban-holder").value.trim(),
+    multicaixa_number:$("payment-multicaixa").value.trim(),
+    multicaixa_holder:$("payment-multicaixa-holder").value.trim(),
+    paypay_entity:$("payment-paypay-entity").value.trim(),
+    paypay_reference:$("payment-paypay-reference").value.trim(),
+    updated_at:new Date().toISOString()
+  };
+
+  const message=$("payment-settings-message");
+  message.textContent="A guardar...";
+  message.classList.remove("hidden");
+
+  const {error}=await supabaseClient
+    .from("store_payment_settings")
+    .upsert(settings,{onConflict:"id"});
+
+  if(error){
+    message.textContent="Erro ao guardar: "+error.message;
+    return;
+  }
+
+  message.textContent="Dados de pagamento guardados com sucesso!";
+}
+ 
 async function logout(){await supabaseClient.auth.signOut();location.reload()}
 
 async function loadDashboard(){
