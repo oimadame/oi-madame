@@ -516,7 +516,7 @@
   <div class="profile-panel">
     <h2>Bem-vinda à Oi Madame</h2>
     <p>Acompanhe as suas compras e fale connosco sempre que precisar.</p>
-    <p><strong>Localização:</strong><br>Centralidade da Praia Amélia, Bloco I-188 — Namibe, Angola.</p>
+    <p><strong>Localização:</strong><br><span id="profile-store-location">Centralidade da Praia Amélia, Bloco I-188 — Namibe, Angola.</span></p>
     <p>Para informações sobre encomendas, contacte a equipa Oi Madame.</p>
     <div id="store-contact-links"></div>
   </div>
@@ -1077,8 +1077,10 @@ function renderPaymentInstructions(){
   const contacts = storeContactSettings;
     const footerLocation = document.getElementById("footer-store-location");
 
-if (footerLocation && contacts.store_location) {
-  footerLocation.textContent = contacts.store_location;
+const profileLocation = document.getElementById("profile-store-location");
+
+if (profileLocation && contacts.store_location) {
+  profileLocation.textContent = contacts.store_location;
 }
   const links = [];
 
