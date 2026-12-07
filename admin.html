@@ -53,6 +53,7 @@ label{font-size:13px;font-weight:bold}.form-grid{display:grid;grid-template-colu
 <button onclick="showTab('orders',this)">Encomendas</button>
 <button onclick="showTab('expenses',this)">Despesas</button>
 <button onclick="showTab('reports',this)">Relatórios</button>
+ <button onclick="showTab('payments',this)">Dados de pagamento</button>
 </nav>
 <section id="tab-dashboard" class="tab-content">
 <div class="grid">
@@ -231,9 +232,37 @@ label{font-size:13px;font-weight:bold}.form-grid{display:grid;grid-template-colu
 <div class="form-grid"><div><label>Data inicial</label><input id="report-start" type="date"></div><div><label>Data final</label><input id="report-end" type="date"></div></div>
 <div class="actions"><button class="secondary" onclick="setReportPeriod('today')">Hoje</button><button class="secondary" onclick="setReportPeriod('week')">Esta semana</button><button class="secondary" onclick="setReportPeriod('month')">Este mês</button><button class="secondary" onclick="setReportPeriod('year')">Este ano</button></div>
 <p><button class="primary" onclick="loadReport()">Consultar relatório</button></p><div id="report-message" class="message hidden"></div><div id="report-results" class="grid" style="margin-top:15px"></div></div></section>
+
+<section id="tab-payments" class="tab-content hidden">
+  <div class="panel">
+    <h2>Dados de pagamento</h2>
+    <p class="muted">Preencha os dados que serão apresentados aos clientes.</p>
+
+    <h3>Transferência bancária</h3>
+    <label>IBAN</label>
+    <input id="payment-iban" type="text" placeholder="Introduza o IBAN">
+    <label>Nome do titular</label>
+    <input id="payment-iban-holder" type="text" placeholder="Nome do titular">
+
+    <h3>Multicaixa Express</h3>
+    <label>Número associado</label>
+    <input id="payment-multicaixa" type="text" placeholder="Número de telefone">
+    <label>Nome do titular</label>
+    <input id="payment-multicaixa-holder" type="text" placeholder="Nome do titular">
+
+    <h3>PayPay</h3>
+    <label>Entidade</label>
+    <input id="payment-paypay-entity" type="text" placeholder="Entidade PayPay">
+    <label>Referência</label>
+    <input id="payment-paypay-reference" type="text" placeholder="Referência PayPay">
+
+    <button class="primary" type="button" onclick="savePaymentSettings()">Guardar dados de pagamento</button>
+    <div id="payment-settings-message" class="message hidden"></div>
+  </div>
+</section>
+
 </section>
 </main>
-<script>
 const SUPABASE_URL="https://ucebgzraprgvnneontlv.supabase.co";
 const SUPABASE_KEY="sb_publishable_ptilDo4li782H-D2Fiigrw_BqPMAG1W";
 const supabaseReady=!!(window.supabase&&window.supabase.createClient);
